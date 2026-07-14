@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  H25 Design Tokens
+  -----------------
+  Palette is deliberately NOT the generic "warm cream + terracotta" or
+  "near-black + acid green" AI-default combos. It's built around a single
+  idea: a planner's ink-on-paper feel, with a dusk-blue primary (focus /
+  navigation) kept separate from the three FUNCTIONAL status colors
+  (success / pending / failed) so status meaning is never ambiguous.
+
+  Fonts: we intentionally use a refined SYSTEM font stack rather than
+  bundling a remote webfont. MV3's default Content-Security-Policy blocks
+  loading fonts from a CDN at runtime, and the extension must work fully
+  offline anyway -- so a curated system stack is the correct production
+  choice here, not a shortcut. If you want a custom display face later,
+  drop .woff2 files into src/assets/fonts and @font-face them here.
+*/
+
+:root {
+  --bg: 246 245 242;            /* #F6F5F2 - warm light neutral */
+  --surface: 255 255 255;       /* #FFFFFF */
+  --surface-alt: 240 238 234;   /* #F0EEEA */
+  --ink: 28 32 36;              /* #1C2024 */
+  --ink-muted: 108 115 122;     /* #6C737A */
+  --border: 224 221 214;        /* #E0DDD6 */
+
+  --primary: 53 80 122;         /* #35507A - deep dusk blue */
+  --primary-soft: 217 226 238;  /* #D9E2EE */
+  --accent: 201 138 59;         /* #C98A3B - warm ochre */
+
+  --success: 62 155 111;        /* #3E9B6F */
+  --pending: 224 169 52;        /* #E0A934 */
+  --failed: 214 92 84;          /* #D65C54 */
+
+  --font-display: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+}
+
+.dark {
+  --bg: 18 21 26;               /* #12151A */
+  --surface: 27 31 38;          /* #1B1F26 */
+  --surface-alt: 34 39 47;      /* #22272F */
+  --ink: 231 233 236;           /* #E7E9EC */
+  --ink-muted: 148 154 161;     /* #949AA1 */
+  --border: 44 49 58;           /* #2C313A */
+
+  --primary: 122 154 196;       /* #7A9AC4 - lighter dusk blue for dark bg */
+  --primary-soft: 40 52 68;     /* #283444 */
+  --accent: 224 167 92;         /* #E0A75C */
+
+  --success: 92 189 143;
+  --pending: 232 189 92;
+  --failed: 229 122 114;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  width: 420px;
+  height: 600px;
+  margin: 0;
+  overflow: hidden;
+  background-color: rgb(var(--bg));
+  color: rgb(var(--ink));
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glass effect utility used sparingly (per design spec) on floating surfaces */
+.glass {
+  background-color: rgb(var(--surface) / 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgb(var(--border) / 0.6);
+}
+
+/* Thin scrollbars fit for a 420px popup */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 999px;
+}
+
+/*
+  FullCalendar theme overrides
+  -----------------------------
+  FullCalendar injects its own base stylesheet at runtime, so these rules
+  are scoped under .h25-calendar and target its documented class names
+  directly (rather than trying to out-specificity the library globally).
+  Only the dayGridMonth view is used, so only those parts are themed.
+*/
+.h25-calendar .fc {
+  font-family: var(--font-body);
+  font-size: 12px;
+  --fc-border-color: rgb(var(--border));
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: rgb(var(--surface-alt));
+  --fc-today-bg-color: rgb(var(--primary-soft) / 0.5);
+}
+
+.h25-calendar .fc-toolbar {
+  padding: 2px 2px 8px;
+  margin: 0 !important;
+}
+
+.h25-calendar .fc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+
+.h25-calendar .fc-button {
+  background: rgb(var(--surface-alt)) !important;
+  border: none !important;
+  color: rgb(var(--ink-muted)) !important;
+  box-shadow: none !important;
+  width: 24px;
+  height: 24px;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h25-calendar .fc-button:hover {
+  background: rgb(var(--primary-soft)) !important;
+  color: rgb(var(--primary)) !important;
+}
+
+.h25-calendar .fc-col-header-cell {
+  padding: 4px 0;
+  border: none;
+}
+
+.h25-calendar .fc-col-header-cell-cushion {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgb(var(--ink-muted));
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.h25-calendar .fc-daygrid-day {
+  border-color: rgb(var(--border) / 0.6);
+}
+
+.h25-calendar .fc-daygrid-day-frame {
+  min-height: 54px;
+  padding: 0;
+}
+
+.h25-calendar .fc-daygrid-day-top {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.h25-calendar .fc-daygrid-day-events {
+  display: none; /* status is shown as dots inside dayCellContent, not event bars */
+}
+
+.h25-calendar .fc-scrollgrid {
+  border-color: rgb(var(--border) / 0.6);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.h25-calendar .fc-day-other .fc-daycell-custom {
+  opacity: 0.35;
+}
+
